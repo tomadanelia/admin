@@ -1,10 +1,5 @@
-// src/App.tsx  — updated with notification socket
 import { useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
-import Home from "../pages/home/home"
-import Stream from "../pages/stream/stream"
-import Plans from "../pages/plans/plans"
-import UserProfile from "../pages/profile/usprofile"
 import Navbar from "./components/shadcn-studio/blocks/navbar-component-07/navbar-component-07"
 import useUIStore from "./store/ui-store"
 import AuthReg from "../pages/authmain/register/authreg"
@@ -12,36 +7,14 @@ import AuthLog from "../pages/authmain/authlogpapa/mauthlog"
 import AuthVerify from "../pages/authmain/codeVerification"
 import AuthLoginVerify from "../pages/authmain/codeLoginVerification"
 import AdminDashboard from "../pages/admin/admin"
-import SupportPage from "../pages/support/support"
-import MeetUsPage from "../pages/meetus/meetUs"
-import type { UIStore } from "./store/ui-store"
 import useAuthStore from "./store/AuthStore"
-import TvPair from "../pages/authmain/tv/TvPair"
 import ResetPassword from "../pages/authmain/password/reset"
 import ForgotPassword from "../pages/authmain/password/forgot"
-import RemotePage from "../pages/remoteC/remotec"
-import RadioPage from "../pages/radio/radioP"
 import api from "./lib/axios"
-import InvoicePage from "../pages/invoice/invoice"
-import NotificationsPage from "../pages/Notifications/notifications"
-
-// ── Notifications ─────────────────────────────────────────────────────────────
-import notificationService from "./services/NotificationService"
-import { NotificationToastContainer } from "./hmcomponents/NotificationToast"
-import { useNotifications } from "./hooks/useNotifications"
 
 const App: React.FC = () => {
-  const isDark = useUIStore((state: UIStore) => state.isDark)
   const setLogos = useUIStore((state) => state.setLogos)
-  const fetchUser = useAuthStore((state) => state.fetchUser)
-  const user = useAuthStore((state) => state.user)          // ← adjust to your store shape
-  const setUnreadCount  = useUIStore((s) => s.setUnreadCount)
-  const incrementUnread = useUIStore((s) => s.incrementUnread)
- 
-  // Notification toasts
-  const { toasts, dismissToast } = useNotifications()
-
-  // Logos
+  const fetchUser = useAuthStore((state) => state.fetchUser) 
   useEffect(() => {
     api.get("/api/settings/logos")
       .then((res) => {
@@ -53,42 +26,11 @@ const App: React.FC = () => {
       .catch(() => {})
   }, [])
 
-  // Auth
   useEffect(() => {
     fetchUser()
   }, [fetchUser])
 
-  useEffect(() => {
-  if (!user) return
- 
-  notificationService.connect()
-   const unsub = notificationService.subscribe(() => {
-    incrementUnread()
-  })
- 
-  return () => {
-    unsub()
-    notificationService.disconnect()
-  }
-}, [user])
-   
-  useEffect(() => {
-  if (!user) {
-    setUnreadCount(0)
-    return
-  }
-  api.get("/api/notifications", { params: { per_page: 1, read: false } })
-    .then(({ data }) => {
-      const unread = (data.data ?? []).filter((n: { read: boolean }) => !n.read).length
-      setUnreadCount(unread)
-    })
-    .catch(() => {})
-}, [user])
-  // Dark mode
-  useEffect(() => {
-    const root = document.documentElement
-    isDark ? root.classList.add("dark") : root.classList.remove("dark")
-  }, [isDark])
+
 
   return (
     <div className="app-shell h-screen overflow-hidden flex flex-col">
@@ -98,17 +40,7 @@ const App: React.FC = () => {
 
       <div className="page-content h-[calc(100vh-64px)] flex-1 min-h-0 overflow-y-auto relative bg-background">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/tv/:channelId?" element={<Stream />} />
-          <Route path="/packets" element={<Plans />} />
-          <Route path="/profile" element={<UserProfile />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/remote" element={<RemotePage />} />
-          <Route path="/radio" element={<RadioPage />} />
-          <Route path="/support" element={<SupportPage />} />
-          <Route path="/meetus" element={<MeetUsPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/invoice" element={<InvoicePage/>}/>
+          <Route path="/admin/admin-panel/28292" element={<AdminDashboard />} />
           <Route path="/authentication">
             <Route path="login" element={<AuthLog />} />
             <Route path="register" element={<AuthReg />} />
@@ -117,12 +49,8 @@ const App: React.FC = () => {
             <Route path="reset-password" element={<ResetPassword />} />
             <Route path="forgot-password" element={<ForgotPassword />} />
           </Route>
-          <Route path="/tv-register" element={<TvPair />} />
         </Routes>
       </div>
-
-      {/* ── Global toast layer ── */}
-      <NotificationToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }

@@ -2,7 +2,10 @@ import { useState, useEffect, useRef } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import useUIStore from "@/store/ui-store"
 import api from "@/lib/axios"
+import AdminDashboard from "../../../../../pages/admin/admin"
 import useAuthStore from "@/store/AuthStore"
+import { useLocation } from "react-router-dom"
+
 type Language = "En" | "Ge"
 interface User {
   avatar_url?: string | null
@@ -34,10 +37,6 @@ const T: Record<Language, Translation> = {
     live: "პირდაპირი",
     navLinks: [
       { to: "/",        label: "მთავარი"   },
-      { to: "/tv",      label: "ტელევიზია" },
-      { to: "/packets", label: "პაკეტები"  },
-      { to: "/radio",   label: "რადიო"     },
-      { to: "/remote",  label: "პულტი"     },
     ],
     profile:  "პროფილი",
     logout:   "გასვლა",
@@ -48,10 +47,6 @@ const T: Record<Language, Translation> = {
     live: "Go Live",
     navLinks: [
       { to: "/",        label: "Home"   },
-      { to: "/tv",      label: "TV"     },
-      { to: "/packets", label: "Plans"  },
-      { to: "/radio",   label: "Radio"  },
-      { to: "/remote",  label: "Remote" },
     ],
     profile:  "Profile",
     logout:   "Sign out",
@@ -62,10 +57,6 @@ const T: Record<Language, Translation> = {
 // ── Nav icon map ───────────────────────────────────────────────
 const NAV_ICONS: Record<string, string> = {
   "/":        "home",
-  "/TV":      "live_tv",
-  "/packets": "subscriptions",
-  "/radio":   "radio",
-  "/remote":  "tv_remote",
 }
 
 // ── Icon ───────────────────────────────────────────────────────
@@ -402,7 +393,8 @@ const Navbar = () => {
   const logoLight      = useUIStore((s) => s.logoLight) as string | null | undefined
   const logoDark       = useUIStore((s) => s.logoDark)  as string | null | undefined
   const currentLogo    = isDark ? logoLight : logoDark
-
+  const location = useLocation()
+  const isAdmin = location.pathname.startsWith("/admin/admin-panel")
   const tx = T[language]
   const navigate = useNavigate()
 
@@ -471,24 +463,39 @@ const unreadCount = useUIStore((s) => s.unreadCount)
           {/* RIGHT */}
           <div className="flex items-center gap-1 shrink-0">
 
-<Link
-  to="/notifications"
-  title="Notifications"
-  className="relative rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-white/8 transition-colors flex items-center justify-center"
->
-  <Icon
-    name="notifications"
-    size={22}
-    className="text-zinc-600 dark:text-zinc-400"
-  />
-  {unreadCount > 0 && (
-    <span
-      className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-[#d52b1e] text-white text-[10px] font-bold flex items-center justify-center leading-none ring-2 ring-white dark:ring-zinc-950"
+  {/* Hide notification icon on admin pages */}
+  {!isAdmin && (
+    <Link
+      to="/notifications"
+      title="Notifications"
+      className="relative rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-white/8 transition-colors flex items-center justify-center"
     >
-      {unreadCount > 99 ? "99+" : unreadCount}
-    </span>
+      <Icon
+        name="notifications"
+        size={22}
+        className="text-zinc-600 dark:text-zinc-400"
+      />
+      {unreadCount > 0 && (
+        <span className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-[#d52b1e] text-white text-[10px] font-bold flex items-center justify-center leading-none ring-2 ring-white dark:ring-zinc-950">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      )}
+    </Link>
   )}
-</Link>            <button
+
+  {/* Admin Dashboard button — show only for admin users */}
+  {user?.role === "admin" && (
+    <Link
+      to="/admin/admin-panel/28292"
+      title="Admin Dashboard"
+      className="hidden lg:flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-white transition-colors"
+      style={{ backgroundColor: '#d52b1e' }}
+    >
+      <Icon name="admin_panel_settings" size={18} className="text-white" />
+      <span>Admin</span>
+    </Link>
+  )}
+            <button
               onClick={toggleDarkMode}
               title="Toggle dark mode"
               className="hidden cursor-pointer lg:flex rounded-full p-2 hover:bg-zinc-100 dark:hover:bg-white/8 transition-colors"
@@ -510,15 +517,6 @@ const unreadCount = useUIStore((s) => s.unreadCount)
                 {language.toUpperCase()}
               </span>
             </button>
-
-            {/* go live — desktop only */}
-
-           <Link
-          to="/tv"
-          className="hidden xl:inline-flex items-center justify-center gap-1.5 rounded-full bg-[#d52b1e] hover:bg-[#b03830] px-3 py-1.5 text-sm font-semibold text-white shadow-md shadow-[#d52b1e40] transition-colors whitespace-nowrap w-[140px] shrink-0">
-          <Icon name="play_circle" size={17} fill={1} className="text-white shrink-0" />
-          <span className="truncate">{tx.live}</span>
-          </Link>
 
             <ProfileDropdown user={user} tx={tx} onLogout={handleLogout} />
           </div>
