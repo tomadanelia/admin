@@ -40,7 +40,7 @@ const App: React.FC = () => {
 
       <div className="page-content h-[calc(100vh-64px)] flex-1 min-h-0 overflow-y-auto relative bg-background">
         <Routes>
-          <Route path="/admin/admin-panel/28292" element={<AdminDashboard />} />
+          <Route path="/dashboard-admin/28292" element={<AdminDashboard />} />
           <Route path="/authentication">
             <Route path="login" element={<AuthLog />} />
             <Route path="register" element={<AuthReg />} />

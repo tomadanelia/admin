@@ -4,6 +4,7 @@ import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 
 export default defineConfig({
+  base: '/admin-panel/', 
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

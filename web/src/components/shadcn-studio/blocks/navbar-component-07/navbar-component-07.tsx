@@ -394,7 +394,7 @@ const Navbar = () => {
   const logoDark       = useUIStore((s) => s.logoDark)  as string | null | undefined
   const currentLogo    = isDark ? logoLight : logoDark
   const location = useLocation()
-  const isAdmin = location.pathname.startsWith("/admin/admin-panel")
+  const isAdmin = location.pathname.startsWith("/dashboard-admin/28292")
   const tx = T[language]
   const navigate = useNavigate()
 
@@ -486,7 +486,7 @@ const unreadCount = useUIStore((s) => s.unreadCount)
   {/* Admin Dashboard button — show only for admin users */}
   {user?.role === "admin" && (
     <Link
-      to="/admin/admin-panel/28292"
+      to="/dashboard-admin/28292"
       title="Admin Dashboard"
       className="hidden lg:flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-white transition-colors"
       style={{ backgroundColor: '#d52b1e' }}
